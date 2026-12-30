@@ -519,13 +519,36 @@ class TestOutput(unittest.TestCase):
         self.assertIn("Solved: 13, open: 6, agents: 4", text)
         self.assertIn("Average first reply: 2.0 hours, average "
                       "resolution: 10.1 hours", text)
-        self.assertIn("Ben: 4 tickets, 3 solved, 1 open, first "
+        self.assertIn("Ana: 6 tickets (email 4, chat 2)", text)
+        self.assertIn("Ben: 4 tickets (email 3, chat 1), "
+                      "3 solved, 1 open, first "
                       "reply 0.6 hours, resolution 24.7 hours, "
                       "reopen 25.0%, escalation 0.0%, "
                       "CSAT 33.3%", text)
-        self.assertIn("Dan: 5 tickets, 1 solved, 4 open, first "
+        self.assertIn("Dan: 5 tickets (chat 3, email 2), "
+                      "1 solved, 4 open, first "
                       "reply 0.2 hours, resolution n/a, reopen "
                       "0.0%, escalation 0.0%, CSAT 100.0%", text)
+        code, data = run_cli([path, "--as-of", "2026-11-18",
+                              "--json"])
+        self.assertEqual(code, 0)
+        agents = json.loads(data)["per_agent"]
+        counts = {agent["agent"]: agent["channels"]
+                  for agent in agents}
+        self.assertEqual(counts["Ana"], {"email": 4, "chat": 2})
+        self.assertEqual(counts["Ben"], {"email": 3, "chat": 1})
+        for agent in agents:
+            self.assertEqual(sum(agent["channels"].values()),
+                             agent["tickets"])
+
+    def test_blank_channel(self):
+        body = row(channel=" ") + row("T-2", channel="chat")
+        tickets, findings = parse_and_audit(body)
+        summary = doctor.summarize(tickets, findings, AS_OF)
+        self.assertEqual(summary["per_agent"][0]["channels"],
+                         {"(no channel)": 1, "chat": 1})
+        text = doctor.render_text(tickets, findings, summary)
+        self.assertIn("(no channel) 1", text)
 
     def test_json_output(self):
         path = os.path.join(

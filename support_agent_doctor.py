@@ -48,6 +48,7 @@ import argparse
 import csv
 import json
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 
 __version__ = "1.0.0"
@@ -522,6 +523,8 @@ def summarize(tickets, findings, as_of,
             agents.setdefault(ticket["agent"], []).append(ticket)
     for agent in sorted(agents):
         agent_tickets = agents[agent]
+        channels = Counter(item["channel"] or "(no channel)"
+                           for item in agent_tickets)
         agent_solved = sum(1 for item in agent_tickets
                            if item["status"] in SOLVED_STATUSES)
         agent_open = sum(1 for item in agent_tickets
@@ -563,6 +566,7 @@ def summarize(tickets, findings, as_of,
         per_agent.append({
             "agent": agent,
             "tickets": len(agent_tickets),
+            "channels": dict(channels.most_common()),
             "solved": agent_solved,
             "open": agent_open,
             "average_first_reply_hours":
@@ -633,11 +637,13 @@ def render_text(tickets, findings, summary):
     lines.append("")
     lines.append("Per-agent summary:")
     for row in summary["per_agent"]:
+        channels = ", ".join("%s %d" % (name, count)
+                             for name, count in row["channels"].items())
         lines.append(
-            "%s: %d tickets, %d solved, %d open, first reply "
+            "%s: %d tickets (%s), %d solved, %d open, first reply "
             "%s, resolution %s, reopen %.1f%%, "
             "escalation %.1f%%, CSAT %s"
-            % (row["agent"], row["tickets"], row["solved"],
+            % (row["agent"], row["tickets"], channels, row["solved"],
                row["open"],
                format_hours(row["average_first_reply_hours"]),
                format_hours(row["average_resolution_hours"]),

@@ -178,10 +178,10 @@ Average first reply: 2.0 hours, average resolution: 10.1 hours
 Reopen rate: 10.5%, escalation rate: 5.3%, CSAT good rate: 84.6%
 
 Per-agent summary:
-Ana: 6 tickets, 5 solved, 1 open, first reply 5.6 hours, resolution 8.8 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
-Ben: 4 tickets, 3 solved, 1 open, first reply 0.6 hours, resolution 24.7 hours, reopen 25.0%, escalation 0.0%, CSAT 33.3%
-Cara: 3 tickets, 3 solved, 0 open, first reply 0.3 hours, resolution 1.5 hours, reopen 33.3%, escalation 33.3%, CSAT 100.0%
-Dan: 5 tickets, 1 solved, 4 open, first reply 0.2 hours, resolution n/a, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Ana: 6 tickets (email 4, chat 2), 5 solved, 1 open, first reply 5.6 hours, resolution 8.8 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Ben: 4 tickets (email 3, chat 1), 3 solved, 1 open, first reply 0.6 hours, resolution 24.7 hours, reopen 25.0%, escalation 0.0%, CSAT 33.3%
+Cara: 3 tickets (email 2, phone 1), 3 solved, 0 open, first reply 0.3 hours, resolution 1.5 hours, reopen 33.3%, escalation 33.3%, CSAT 100.0%
+Dan: 5 tickets (chat 3, email 2), 1 solved, 4 open, first reply 0.2 hours, resolution n/a, reopen 0.0%, escalation 0.0%, CSAT 100.0%
 ```
 
 The sample has 20 rows; the malformed row 16 is skipped,
@@ -211,9 +211,9 @@ Average first reply: 0.4 hours, average resolution: 3.0 hours
 Reopen rate: 0.0%, escalation rate: 0.0%, CSAT good rate: 100.0%
 
 Per-agent summary:
-Ana: 2 tickets, 2 solved, 0 open, first reply 0.5 hours, resolution 4.0 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
-Ben: 2 tickets, 1 solved, 1 open, first reply 0.3 hours, resolution 2.0 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
-Cara: 1 tickets, 1 solved, 0 open, first reply 0.2 hours, resolution 2.0 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Ana: 2 tickets (email 1, chat 1), 2 solved, 0 open, first reply 0.5 hours, resolution 4.0 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Ben: 2 tickets (email 1, chat 1), 1 solved, 1 open, first reply 0.3 hours, resolution 2.0 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Cara: 1 tickets (email 1), 1 solved, 0 open, first reply 0.2 hours, resolution 2.0 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
 
 All tickets clean.
 ```
@@ -241,11 +241,15 @@ Average first reply: 2.0 hours, average resolution: 10.1 hours
 Reopen rate: 10.5%, escalation rate: 5.3%, CSAT good rate: 84.6%
 
 Per-agent summary:
-Ana: 6 tickets, 5 solved, 1 open, first reply 5.6 hours, resolution 8.8 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
-Ben: 4 tickets, 3 solved, 1 open, first reply 0.6 hours, resolution 24.7 hours, reopen 25.0%, escalation 0.0%, CSAT 33.3%
-Cara: 3 tickets, 3 solved, 0 open, first reply 0.3 hours, resolution 1.5 hours, reopen 33.3%, escalation 33.3%, CSAT 100.0%
-Dan: 5 tickets, 1 solved, 4 open, first reply 0.2 hours, resolution n/a, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Ana: 6 tickets (email 4, chat 2), 5 solved, 1 open, first reply 5.6 hours, resolution 8.8 hours, reopen 0.0%, escalation 0.0%, CSAT 100.0%
+Ben: 4 tickets (email 3, chat 1), 3 solved, 1 open, first reply 0.6 hours, resolution 24.7 hours, reopen 25.0%, escalation 0.0%, CSAT 33.3%
+Cara: 3 tickets (email 2, phone 1), 3 solved, 0 open, first reply 0.3 hours, resolution 1.5 hours, reopen 33.3%, escalation 33.3%, CSAT 100.0%
+Dan: 5 tickets (chat 3, email 2), 1 solved, 4 open, first reply 0.2 hours, resolution n/a, reopen 0.0%, escalation 0.0%, CSAT 100.0%
 ```
+
+Each agent’s ticket count is broken down by channel, most
+frequent first. Blank or missing channels appear as `(no channel)`.
+The same counts are in `per_agent[].channels` in JSON.
 
 `--json` emits the summary and the findings as JSON, and
 `--out` writes the report to a file. JSON for the
@@ -288,6 +292,9 @@ warnings-only file:
     {
       "agent": "Ana",
       "tickets": 1,
+      "channels": {
+        "email": 1
+      },
       "solved": 1,
       "open": 0,
       "average_first_reply_hours": 0.5,
@@ -299,6 +306,10 @@ warnings-only file:
     {
       "agent": "Ben",
       "tickets": 2,
+      "channels": {
+        "chat": 1,
+        "email": 1
+      },
       "solved": 1,
       "open": 1,
       "average_first_reply_hours": 0.3,
@@ -363,7 +374,7 @@ warnings-only file:
 python3 -m unittest discover -s tests -v
 ```
 
-70 tests, all passing: timestamp parsing, integer and
+71 tests, all passing: timestamp parsing, integer and
 yes/no parsing, header aliases and BOM handling,
 malformed rows, duplicate and missing ticket ids, missing
 agents, invalid timestamps and CSAT values, future
@@ -377,7 +388,7 @@ rule, summary totals and per-agent tables, text and JSON
 output, `--out` file output, `--max-first-reply-hours`,
 `--max-reopen-rate`, `--min-csat`, and `--max-open`
 flags, and `--check` and `--strict` exit codes. The same
-70 tests pass under pytest.
+71 tests pass under pytest.
 
 ## License
 
